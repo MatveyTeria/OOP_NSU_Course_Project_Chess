@@ -1,0 +1,10 @@
+# ninja log v7
+16	82	1797345841884128400	/d/OOP_CPP/Chess Project/build/CMakeFiles/cmake.verify_globs	5983da88acf7e3a6
+157	2237	1797345842025098200	CMakeFiles/app.dir/src/chesslib/ConsoleObserver.cpp.o	d2afd146160e010e
+87	2598	1797345841955097100	CMakeFiles/app.dir/app/main.cpp.o	88c1d2a38d0ae590
+132	2722	1797345842000097300	CMakeFiles/app.dir/src/chesslib/BotPlayer.cpp.o	d4b676c788c6bc54
+109	2979	1797345841977100700	CMakeFiles/app.dir/src/chesslib/Board.cpp.o	d510453d3f8d6235
+241	4047	1797345842109300000	CMakeFiles/app.dir/src/chesslib/Game.cpp.o	42e2232c72b22769
+191	4202	1797345842059101300	CMakeFiles/app.dir/src/chesslib/ConsolePlayer.cpp.o	c0eaf62abca46e8e
+343	4341	1797345842211200500	CMakeFiles/app.dir/src/chesslib/MoveGenerator.cpp.o	3a656bff27bdc3dc
+490	4372	1797345842358475600	CMakeFiles/app.dir/src/chesslib/MoveValidator.cpp.o	5b05d93ec9c3cc56
