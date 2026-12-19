@@ -3,7 +3,8 @@
 #include "chesslib/MoveGenerator.h"
 #include "chesslib/MoveValidator.h"
 
-#include "chesslib/TranspositionTable.h"
+#include "engine/MoveOrderer.h"
+#include "engine/TranspositionTable.h"
 
 #include <limits>
 #include <stdexcept>
@@ -127,9 +128,9 @@ double recursive_minimax(
     double beta,
     const MoveGenerator& generator,
     const MoveValidator& validator,
-    TranspositionTable& table
+    TranspositionTable& table,
+    const MoveOrderer& orderer
 ) {
-    std::cerr << "recursive_minimax entered\n";
     // Запоминаем исходное окно поиска.
     const double original_alpha = alpha;
     const double original_beta = beta;
@@ -164,6 +165,8 @@ double recursive_minimax(
     // Проверяем мат или пат даже на глубине 0.
     if (legal_moves.empty())
         return evaluate_terminal(board, ply, validator);
+    
+    orderer.order(legal_moves, board, cached);
 
     // Обычная оценка позиции на границе поиска.
     if (depth <= 0)
@@ -190,7 +193,8 @@ double recursive_minimax(
             beta,
             generator,
             validator,
-            table
+            table,
+            orderer
         );
 
         if (maximizing) {
@@ -239,7 +243,6 @@ double recursive_minimax(
 
 } // namespace
 
-
 void BotPlayer::request_move(
     const Board& board,
     MoveCallback callback
@@ -247,22 +250,28 @@ void BotPlayer::request_move(
     if (!callback)
         throw std::invalid_argument("MoveCallback is empty");
     
-    constexpr int search_depth = 5;
+    int search_depth = 6;
 
     MoveGenerator generator;
     MoveValidator validator;
 
     // Проверяем наличие легальных ходов.
-    bool has_legal_move = false;
+    int legal_moves = 0;
 
     for (const Move& move : generator.generate(board)) {
         if (validator.is_legal(board, move)) {
-            has_legal_move = true;
-            break;
+            legal_moves++;
         }
     }
+    if (legal_moves < 10)
+        search_depth = 7;
+    if (legal_moves > 25)
+        search_depth = 5;
+    if (legal_moves > 35)
+        search_depth = 4;
 
-    if (!has_legal_move)
+
+    if (legal_moves == 0)
         throw std::runtime_error("BotPlayer: no legal moves available");
 
     Move best_move{};
@@ -276,8 +285,15 @@ void BotPlayer::request_move(
         std::numeric_limits<double>::infinity(),
         generator,
         validator,
-        table_
+        table_,
+        move_orderer_
     );
+
+    auto stats = table_.stats();
+    std::cout << "Transposition table:\n";
+    std::cout << "hits:" << stats.hits << "\n";
+    std::cout << "misses: " << stats.misses << "\n";
+    std::cout << "percent: " << (double)stats.hits / (stats.hits + stats.misses) * 100 << " %\n";
     
     callback(best_move);
 }

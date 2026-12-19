@@ -1,4 +1,4 @@
-#include "chesslib/TranspositionTable.h"
+#include "engine/TranspositionTable.h"
 
 namespace chesslib {
 
@@ -9,12 +9,14 @@ std::optional<TranspositionEntry> TranspositionTable::find(
     const auto found = table_.find(board.zobrist());
 
     if (found == table_.end()){
+        ++stats_.misses;
         return std::nullopt;
     }
     if (found->second.depth < depth) {
+        ++stats_.misses;
         return std::nullopt;
     }
-    
+    ++stats_.hits;
     return found->second;
 }
 

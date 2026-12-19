@@ -3,7 +3,7 @@ CXXFLAGS := -std=c++20 -Wall -Wextra -Iinclude -IC:/msys64/ucrt64/include -O3
 GTEST_FLAGS := ...
 
 LIB_SRCS := src/chesslib/Board.cpp src/chesslib/Game.cpp src/chesslib/MoveGenerator.cpp src/chesslib/MoveValidator.cpp src/chesslib/BotPlayer.cpp \
-		    src/chesslib/ConsolePlayer.cpp src/chesslib/ConsoleObserver.cpp src/chesslib/GameController.cpp src/chesslib/TranspositionTable.cpp
+		    src/chesslib/ConsolePlayer.cpp src/chesslib/ConsoleObserver.cpp src/chesslib/GameController.cpp src/engine/TranspositionTable.cpp src/engine/MoveOrderer.cpp
 LIB_OBJS := $(LIB_SRCS:.cpp=.o)
 
 TEST_SRCS := tests/BoardTests.cpp tests/MoveGeneratorTests.cpp tests/BotPlayerTests.cpp

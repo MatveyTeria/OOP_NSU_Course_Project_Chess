@@ -1,8 +1,7 @@
-
 #pragma once
 
-#include "Board.h"
-#include "Move.h"
+#include "chesslib/Board.h"
+#include "chesslib/Move.h"
 
 #include <cstdint>
 #include <optional>

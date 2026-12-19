@@ -4,7 +4,8 @@
 
 #include "Board.h"
 #include "Move.h"
-#include "TranspositionTable.h"
+#include "engine/TranspositionTable.h"
+#include "engine/MoveOrderer.h"
 #include "IPlayer.h"
 
 namespace chesslib
@@ -19,6 +20,7 @@ public:
     ) override;
 private:
     TranspositionTable table_;
+    MoveOrderer move_orderer_;
 };
 
 }
