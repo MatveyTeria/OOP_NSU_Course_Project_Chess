@@ -4,8 +4,8 @@
 #include "iostream"
 
 void print_usage(char *path) {
-    std::cout << "Usage: " << path << " [hh, hr] (hh for human-human or hc for human-computer), \
-        [w, b] (if human-computer what side human plays black or white)";
+    std::cout << "Usage: " << path << " [hh, hc] (hh for human-human or hc for human-computer), \n \
+                                    [b, w] (what side human plays in human-computer game: black or white)";
 }
 
 int main(int argc, char *argv[]) {

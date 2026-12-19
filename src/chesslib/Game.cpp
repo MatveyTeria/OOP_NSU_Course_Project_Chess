@@ -27,58 +27,33 @@ Game::Game(
 
 void Game::play_turn()
 {
-    std::cerr << "[Game] play_turn started\n";
 
     const Color current_color = board_.side_to_move();
-
-    std::cerr << "[Game] Current color: "
-              << (current_color == Color::White ? "White" : "Black")
-              << '\n';
 
     IPlayer& player = *players_[color_index(current_color)];
 
     Board position = board_;
     const uint64_t initial_hash = board_.zobrist();
 
-    std::cerr << "[Game] Calling request_move\n";
-
     player.request_move(
         position,
         [this, initial_hash](Move move)
         {
-            std::cerr << "[Game] Callback called\n";
-
-            // Проверяем, что позиция не изменилась с момента
-            // запроса хода.
-            if (board_.zobrist() != initial_hash)
-            {
-                std::cerr << "[Game] Position changed before callback\n";
-                return;
-            }
-
-            std::cerr << "[Game] Checking move\n";
 
             MoveValidator validator;
 
             if (!validator.is_legal(board_, move))
             {
-                std::cerr << "[Game] Illegal move received\n";
                 return;
             }
 
-            std::cerr << "[Game] Applying move\n";
-
             board_ = board_.make_move(move);
-
-            std::cerr << "[Game] Notifying observers\n";
 
             notify_observers(move);
 
-            std::cerr << "[Game] Callback finished\n";
         }
     );
 
-    std::cerr << "[Game] request_move finished\n";
 }
 
 bool Game::has_legal_moves() const {

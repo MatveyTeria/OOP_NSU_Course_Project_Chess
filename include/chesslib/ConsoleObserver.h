@@ -22,6 +22,7 @@ public:
 private:
     std::ostream& output_;
 
+    void print_move_counters(const Board& board);
     char piece_to_char(uint8_t piece) const;
     void print_board(const Board& board);
     void print_move(const Move& move);

@@ -233,3 +233,27 @@ TEST(ToFen, EpRoundTripBothSides) {
     EXPECT_EQ(Board::from_fen("4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 1").to_fen(),
               "4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 1");
 }
+
+TEST(MoveTests, PromotionIsAppliedCorrectly) {
+    Board board = Board::from_fen("7k/P7/8/8/8/8/8/7K w - - 0 1");
+
+    const Square from = make_square(0, 6);
+    const Square to = make_square(0, 7);
+
+    Board promoted = board.make_move({
+        from,
+        to,
+        PieceType::Queen,
+        MoveType::Promotion
+    });
+
+    EXPECT_EQ(
+        promoted.piece_at(to),
+        make_piece(Color::White, PieceType::Queen)
+    );
+
+    EXPECT_EQ(
+        promoted.piece_at(from),
+        kEmpty
+    );
+}

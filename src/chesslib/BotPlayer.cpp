@@ -1,12 +1,14 @@
-
 #include "chesslib/BotPlayer.h"
 
 #include "chesslib/MoveGenerator.h"
 #include "chesslib/MoveValidator.h"
 
+#include "chesslib/TranspositionTable.h"
+
 #include <limits>
 #include <stdexcept>
 #include <vector>
+#include <iostream>
 
 namespace chesslib
 {
@@ -114,29 +116,54 @@ double evaluate_terminal(
     return 0.0;
 }
 
+
+
 double recursive_minimax(
     const Board& board,
     Move* result,
     int depth,
     int ply,
+    double alpha,
+    double beta,
     const MoveGenerator& generator,
-    const MoveValidator& validator
-)
-{
+    const MoveValidator& validator,
+    TranspositionTable& table
+) {
+    std::cerr << "recursive_minimax entered\n";
+    // Запоминаем исходное окно поиска.
+    const double original_alpha = alpha;
+    const double original_beta = beta;
+
+    // Проверяем таблицу транспозиций.
+    const auto cached = table.find(board, depth);
+
+    if (cached.has_value()) {
+        if (result != nullptr)
+            *result = cached->best_move;
+
+        if (cached->bound == BoundType::Exact)
+            return cached->score;
+
+        if (cached->bound == BoundType::LowerBound)
+            alpha = std::max(alpha, cached->score);
+        else if (cached->bound == BoundType::UpperBound)
+            beta = std::min(beta, cached->score);
+
+        if (alpha >= beta)
+            return cached->score;
+    }
+
     // Получаем только легальные ходы.
     std::vector<Move> legal_moves;
 
-    for (const Move& move : generator.generate(board))
-    {
+    for (const Move& move : generator.generate(board)) {
         if (validator.is_legal(board, move))
             legal_moves.push_back(move);
     }
 
     // Проверяем мат или пат даже на глубине 0.
     if (legal_moves.empty())
-    {
         return evaluate_terminal(board, ply, validator);
-    }
 
     // Обычная оценка позиции на границе поиска.
     if (depth <= 0)
@@ -149,8 +176,9 @@ double recursive_minimax(
         ? -std::numeric_limits<double>::infinity()
         :  std::numeric_limits<double>::infinity();
 
-    for (const Move& move : legal_moves)
-    {
+    Move best_move{};
+
+    for (const Move& move : legal_moves) {
         const Board next_board = board.make_move(move);
 
         const double score = recursive_minimax(
@@ -158,84 +186,101 @@ double recursive_minimax(
             nullptr,
             depth - 1,
             ply + 1,
+            alpha,
+            beta,
             generator,
-            validator
+            validator,
+            table
         );
 
-        if (maximizing)
-        {
-            if (score > best_score)
-            {
+        if (maximizing) {
+            if (score > best_score) {
                 best_score = score;
-
-                if (result != nullptr)
-                    *result = move;
+                best_move = move;
             }
+
+            alpha = std::max(alpha, best_score);
         }
-        else
-        {
-            if (score < best_score)
-            {
+        else {
+            if (score < best_score) {
                 best_score = score;
-
-                if (result != nullptr)
-                    *result = move;
+                best_move = move;
             }
+
+            beta = std::min(beta, best_score);
         }
+
+        // Дальнейшие ходы не могут повлиять на результат.
+        if (alpha >= beta)
+            break;
     }
+
+    if (result != nullptr)
+        *result = best_move;
+
+    // Определяем тип полученной оценки.
+    BoundType bound = BoundType::Exact;
+
+    if (best_score <= original_alpha)
+        bound = BoundType::UpperBound;
+    else if (best_score >= original_beta)
+        bound = BoundType::LowerBound;
+
+    table.store(
+        board,
+        best_score,
+        best_move,
+        depth,
+        bound
+    );
 
     return best_score;
 }
 
 } // namespace
 
+
 void BotPlayer::request_move(
     const Board& board,
     MoveCallback callback
-)
-{
+) {
     if (!callback)
         throw std::invalid_argument("MoveCallback is empty");
-
-    constexpr int search_depth = 4;
+    
+    constexpr int search_depth = 5;
 
     MoveGenerator generator;
     MoveValidator validator;
 
-    Move best_move{};
-
-    const double score = recursive_minimax(
-        board,
-        &best_move,
-        search_depth,
-        0,
-        generator,
-        validator
-    );
-
-    // Если ходов нет, recursive_minimax вернёт оценку терминальной
-    // позиции, но best_move останется неинициализированным.
-    // Поэтому отдельно проверяем наличие легальных ходов.
+    // Проверяем наличие легальных ходов.
     bool has_legal_move = false;
 
-    for (const Move& move : generator.generate(board))
-    {
-        if (validator.is_legal(board, move))
-        {
+    for (const Move& move : generator.generate(board)) {
+        if (validator.is_legal(board, move)) {
             has_legal_move = true;
             break;
         }
     }
 
     if (!has_legal_move)
-    {
-        throw std::runtime_error(
-            "BotPlayer: no legal moves available"
-        );
-    }
+        throw std::runtime_error("BotPlayer: no legal moves available");
 
-    (void)score;
+    Move best_move{};
+    
+    recursive_minimax(
+        board,
+        &best_move,
+        search_depth,
+        0,
+        -std::numeric_limits<double>::infinity(),
+        std::numeric_limits<double>::infinity(),
+        generator,
+        validator,
+        table_
+    );
+    
     callback(best_move);
 }
+
 
 } // namespace chesslib

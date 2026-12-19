@@ -81,6 +81,22 @@ TEST(MoveGeneratorTests, GeneratedMovesArePseudoLegal) {
     }
 }
 
+TEST(MoveGeneratorTests, PromotionGenerationIsCorrect) {
+    Board board = Board::from_fen("7k/P7/8/8/8/8/8/7K w - - 0 1");
+
+    MoveGenerator generator;
+    MoveValidator validator;
+
+    const auto moves = generator.generate(board);
+    int legal_count = 0;
+    for (Move move : moves) {
+        if (validator.is_legal(board, move))
+            legal_count++;
+    }
+
+    EXPECT_EQ(legal_count, 7); // 4 promotions and 3 king moves
+}
+
 TEST(MoveGeneratorTests, PerftTest) {
     Board board = Board::start_position();
     MoveGenerator generator;

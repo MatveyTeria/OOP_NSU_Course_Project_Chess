@@ -4,6 +4,7 @@
 
 #include "Board.h"
 #include "Move.h"
+#include "TranspositionTable.h"
 #include "IPlayer.h"
 
 namespace chesslib
@@ -16,6 +17,8 @@ public:
         const Board& board,
         MoveCallback callback
     ) override;
+private:
+    TranspositionTable table_;
 };
 
 }

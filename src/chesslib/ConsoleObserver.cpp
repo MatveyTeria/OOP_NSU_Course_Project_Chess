@@ -56,10 +56,15 @@ void ConsoleObserver::print_move(const Move& move)
     output_ << "\n";
 }
 
+void ConsoleObserver::print_move_counters(const Board& board) {
+    output_ << "Move counter: " << char(board.halfmove_clock());
+}
+
 void ConsoleObserver::on_board_changed(
     const Board& board,
     std::optional<Move> last_move) {
     output_ << "\n-----------------------------\n";
+    print_move_counters(board);
 
     if (last_move.has_value())
         print_move(*last_move);
