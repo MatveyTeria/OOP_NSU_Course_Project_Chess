@@ -1,5 +1,0 @@
-/d/OOP_CPP/Chess Project/build/CMakeFiles/app.dir
-/d/OOP_CPP/Chess Project/build/CMakeFiles/run_tests.dir
-/d/OOP_CPP/Chess Project/build/CMakeFiles/test.dir
-/d/OOP_CPP/Chess Project/build/CMakeFiles/edit_cache.dir
-/d/OOP_CPP/Chess Project/build/CMakeFiles/rebuild_cache.dir
