@@ -276,7 +276,7 @@ void BotPlayer::request_move(
 
     Move best_move{};
     
-    recursive_minimax(
+    auto score = recursive_minimax(
         board,
         &best_move,
         search_depth,
@@ -294,6 +294,7 @@ void BotPlayer::request_move(
     std::cout << "hits:" << stats.hits << "\n";
     std::cout << "misses: " << stats.misses << "\n";
     std::cout << "percent: " << (double)stats.hits / (stats.hits + stats.misses) * 100 << " %\n";
+    std::cout << "Position score: " << score << "\n";
     
     callback(best_move);
 }
