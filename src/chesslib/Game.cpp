@@ -56,20 +56,23 @@ void Game::play_turn()
 
 }
 
-bool Game::has_legal_moves() const {
+bool Game::is_game_ended() const {
+    if (board_.halfmove_clock() >= 50)
+        return true;
+
     MoveGenerator generator;
     MoveValidator validator;
 
     auto moves = generator.generate(board_);
 
     if (moves.empty())
-        return false;
+        return true;
     
     for (auto move: moves) {
         if (validator.is_legal(board_, move))
-            return true;
+            return false;
     }
-    return false;
+    return true;
 }
 
 void Game::add_observer(
