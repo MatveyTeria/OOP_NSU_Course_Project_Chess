@@ -86,7 +86,6 @@ void MoveGenerator::generate_pawn_moves(
     const int promotion_rank =
         color == Color::White ? 7 : 0;
 
-    // Движение на одну клетку вперёд.
     const int next_rank = rank + direction;
 
     if (is_inside_board(file, next_rank)) {

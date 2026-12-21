@@ -288,12 +288,6 @@ void BotPlayer::request_move(
         table_,
         move_orderer_
     );
-
-    auto stats = table_.stats();
-    std::cout << "Transposition table:\n";
-    std::cout << "hits:" << stats.hits << "\n";
-    std::cout << "misses: " << stats.misses << "\n";
-    std::cout << "percent: " << (double)stats.hits / (stats.hits + stats.misses) * 100 << " %\n";
     
     callback(best_move);
 }

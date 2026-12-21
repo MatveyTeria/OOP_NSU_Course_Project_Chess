@@ -80,7 +80,7 @@ void GameController::start_game(
     }
 
     // Основной игровой цикл.
-    while (game.has_legal_moves())
+    while (!game.is_game_ended())
     {
         game.play_turn();
     }
